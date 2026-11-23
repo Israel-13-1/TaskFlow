@@ -44,4 +44,10 @@ POST /tasks         crear tarea
 PATCH /tasks/:id    actualizar tarea
 DELETE /tasks/:id   eliminar tarea
 
-La API concreta se conectará en las siguientes sesiones. Estas rutas definen los requisitos de comunicación del proyecto.
+
+## API de tareas
+* **URL exacta:** `https://jsonplaceholder.typicode.com/todos?userId=2`
+* **Parámetro elegido:** `userId = 2` (configurado en la constante `TaskApiService.userId` para consultar las tareas remotas de ese usuario).
+* **Campos recibidos desde la API:** `userId` (entero), `id` (entero), `title` (texto) y `completed` (booleano, mapeado a `isCompleted` en `Task.fromJson`).
+* **Valores por defecto asignados por TaskFlow:** Como JSONPlaceholder no devuelve descripción ni prioridad, el modelo completa automáticamente `description` con `'Sin descripción (API)'` y `priority` con `'Sin prioridad (API)'`.
+* **Comportamiento del cambio de estado:** Marcar una tarea como completada o pendiente sigue ejecutándose de forma local en memoria mediante `RemoteTaskRepository.save`; al reiniciar la app o volver a consultar la API, los datos regresan a su estado remoto original.
