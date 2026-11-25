@@ -51,3 +51,13 @@ DELETE /tasks/:id   eliminar tarea
 * **Campos recibidos desde la API:** `userId` (entero), `id` (entero), `title` (texto) y `completed` (booleano, mapeado a `isCompleted` en `Task.fromJson`).
 * **Valores por defecto asignados por TaskFlow:** Como JSONPlaceholder no devuelve descripción ni prioridad, el modelo completa automáticamente `description` con `'Sin descripción (API)'` y `priority` con `'Sin prioridad (API)'`.
 * **Comportamiento del cambio de estado:** Marcar una tarea como completada o pendiente sigue ejecutándose de forma local en memoria mediante `RemoteTaskRepository.save`; al reiniciar la app o volver a consultar la API, los datos regresan a su estado remoto original.
+
+
+## Estados asíncronos y pruebas realizadas (Sesión 8)
+
+La pantalla `TaskListScreen` y el `TasksViewModel` gestionan cuatro estados explícitos sin bloquear la interfaz:
+
+* **Carga (`isLoading == true`):** Se observó al iniciar la consulta y al presionar el botón de actualizar de la barra superior (`RefreshIndicator` / `Icons.refresh`), utilizando limitación de red (*Slow 3G* en DevTools / emulador) para visualizar el `CircularProgressIndicator` sin añadir retrasos artificiales en el código.
+* **Éxito (`tasks.isNotEmpty`):** Con conexión activa y `userId = 2`, se muestran las tareas remotas de JSONPlaceholder y cada tarjeta navega correctamente a `TaskDetailScreen`.
+* **Vacío (`isEmpty == true`):** Se cambió temporalmente la constante `TaskApiService.userId` a `9999` y se reinició la app; la API devolvió HTTP 200 con una lista vacía `[]`, mostrando el mensaje de estado vacío y el botón **Actualizar**. Al finalizar la prueba se restauró `userId = 2`.
+* **Error y reintento (`errorMessage != null`):** Se desactivó la conexión a internet (modo *Offline* en DevTools / sin red en el emulador) y se presionó el icono de actualizar en el `AppBar`. Se mostró el mensaje de fallo junto al botón **Reintentar**; al reactivar internet y tocar **Reintentar**, la lista se recuperó automáticamente sin reiniciar TaskFlow.
