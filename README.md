@@ -61,3 +61,14 @@ La pantalla `TaskListScreen` y el `TasksViewModel` gestionan cuatro estados expl
 * **Éxito (`tasks.isNotEmpty`):** Con conexión activa y `userId = 2`, se muestran las tareas remotas de JSONPlaceholder y cada tarjeta navega correctamente a `TaskDetailScreen`.
 * **Vacío (`isEmpty == true`):** Se cambió temporalmente la constante `TaskApiService.userId` a `9999` y se reinició la app; la API devolvió HTTP 200 con una lista vacía `[]`, mostrando el mensaje de estado vacío y el botón **Actualizar**. Al finalizar la prueba se restauró `userId = 2`.
 * **Error y reintento (`errorMessage != null`):** Se desactivó la conexión a internet (modo *Offline* en DevTools / sin red en el emulador) y se presionó el icono de actualizar en el `AppBar`. Se mostró el mensaje de fallo junto al botón **Reintentar**; al reactivar internet y tocar **Reintentar**, la lista se recuperó automáticamente sin reiniciar TaskFlow.
+
+
+## Formulario y validación de tareas (Sesión 9)
+
+* **Ruta nueva:** `/new`, abierta mediante `FloatingActionButton.extended` en `TaskListScreen`.
+* **Campos y validaciones:**
+   * `Título`: obligatorio y con mínimo 3 caracteres (mensajes personalizados).
+   * `Descripción`: campo opcional multilínea (máximo 200 caracteres).
+   * `Prioridad`: selector desplegable con valores `Alta`, `Media` (por defecto) y `Baja`.
+   * `Fecha límite`: campo opcional mediante `showDatePicker`, sin exigirlo para guardar y con botón para limpiar la selección.
+* **Retorno temporal:** Al validar, `context.pop(draft)` devuelve un objeto `TaskDraft` y muestra un `SnackBar` de confirmación en la lista sin crear aún registros remotos; **Cancelar** regresa sin mostrar mensaje.
