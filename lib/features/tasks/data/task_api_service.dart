@@ -34,4 +34,28 @@ class TaskApiService {
       return Task.fromJson(json);
     }).toList();
   }
+
+  Future<Task> createTask(String title) async {
+    final response = await _dio.post<dynamic>(
+      '/todos',
+      data: {'title': title, 'completed': false, 'userId': userId},
+    );
+    debugPrint('POST /todos -> HTTP ${response.statusCode}');
+    final data = response.data;
+    if (data is! Map) throw const FormatException('Respuesta vacía.');
+    return Task.fromJson(Map<String, dynamic>.from(data));
+  }
+
+  Future<void> updateTask(Task task) async {
+    final response = await _dio.patch<dynamic>(
+      '/todos/${task.id}',
+      data: {'title': task.title, 'completed': task.isCompleted},
+    );
+    debugPrint('PATCH /todos/${task.id} -> HTTP ${response.statusCode}');
+  }
+
+  Future<void> deleteTask(int id) async {
+    final response = await _dio.delete<dynamic>('/todos/$id');
+    debugPrint('DELETE /todos/$id -> HTTP ${response.statusCode}');
+  }
 }

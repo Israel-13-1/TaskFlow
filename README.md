@@ -1,15 +1,11 @@
 # TaskFlow
-
 Aplicación Android de gestión de tareas académicas desarrollada en Flutter.
 
 ## Datos del Estudiante
 * **Estudiante:** David Israel Chávez García
 * **Proyecto:** TaskFlow
 
----
-
 ## Alcance de TaskFlow
-
 Problema: necesito organizar actividades académicas y de desarrollo de software para saber cuáles siguen pendientes en la semana.
 Usuario objetivo: estudiante universitario que planifica entregas semanales y prácticas de programación.
 
@@ -54,17 +50,13 @@ DELETE /tasks/:id   eliminar tarea
 
 
 ## Estados asíncronos y pruebas realizadas (Sesión 8)
-
 La pantalla `TaskListScreen` y el `TasksViewModel` gestionan cuatro estados explícitos sin bloquear la interfaz:
-
 * **Carga (`isLoading == true`):** Se observó al iniciar la consulta y al presionar el botón de actualizar de la barra superior (`RefreshIndicator` / `Icons.refresh`), utilizando limitación de red (*Slow 3G* en DevTools / emulador) para visualizar el `CircularProgressIndicator` sin añadir retrasos artificiales en el código.
 * **Éxito (`tasks.isNotEmpty`):** Con conexión activa y `userId = 2`, se muestran las tareas remotas de JSONPlaceholder y cada tarjeta navega correctamente a `TaskDetailScreen`.
 * **Vacío (`isEmpty == true`):** Se cambió temporalmente la constante `TaskApiService.userId` a `9999` y se reinició la app; la API devolvió HTTP 200 con una lista vacía `[]`, mostrando el mensaje de estado vacío y el botón **Actualizar**. Al finalizar la prueba se restauró `userId = 2`.
 * **Error y reintento (`errorMessage != null`):** Se desactivó la conexión a internet (modo *Offline* en DevTools / sin red en el emulador) y se presionó el icono de actualizar en el `AppBar`. Se mostró el mensaje de fallo junto al botón **Reintentar**; al reactivar internet y tocar **Reintentar**, la lista se recuperó automáticamente sin reiniciar TaskFlow.
 
-
 ## Formulario y validación de tareas (Sesión 9)
-
 * **Ruta nueva:** `/new`, abierta mediante `FloatingActionButton.extended` en `TaskListScreen`.
 * **Campos y validaciones:**
    * `Título`: obligatorio y con mínimo 3 caracteres (mensajes personalizados).
@@ -72,3 +64,10 @@ La pantalla `TaskListScreen` y el `TasksViewModel` gestionan cuatro estados expl
    * `Prioridad`: selector desplegable con valores `Alta`, `Media` (por defecto) y `Baja`.
    * `Fecha límite`: campo opcional mediante `showDatePicker`, sin exigirlo para guardar y con botón para limpiar la selección.
 * **Retorno temporal:** Al validar, `context.pop(draft)` devuelve un objeto `TaskDraft` y muestra un `SnackBar` de confirmación en la lista sin crear aún registros remotos; **Cancelar** regresa sin mostrar mensaje.
+
+## Operaciones CRUD remotas (Sesión 10)
+* **Crear (`POST /todos`):** Al validar `TaskFormScreen`, `TaskListScreen` llama a `TasksViewModel.createTask` y agrega la tarea devuelta por el servidor al final de la lista tras confirmar la respuesta (`SnackBar: Tarea creada`).
+* **Editar (`PATCH /todos/:id`):** Desde `TaskDetailScreen`, el botón **Editar título** abre un `AlertDialog`, valida mínimo 3 caracteres y envía los campos `title` y `completed` al servidor (`SnackBar: Tarea actualizada`).
+* **Eliminar (`DELETE /todos/:id`):** El botón **Eliminar tarea** solicita confirmación mediante `AlertDialog` antes de ejecutar la petición, quitar el elemento de la lista y regresar a `TaskListScreen`.
+* **Persistencia simulada de JSONPlaceholder:** La API pública JSONPlaceholder acepta y responde con éxito a `POST`, `PATCH` y `DELETE`, pero **simula las escrituras sin guardarlas realmente en su servidor**. Por esta razón, los cambios se reflejan en memoria dentro de `RemoteTaskRepository`, pero al presionar **Actualizar** o reiniciar TaskFlow vuelven a cargarse los datos originales del servidor.
+
