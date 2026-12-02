@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
+
+import '../../../core/task_failure.dart';
+import 'tasks_view_model.dart';
 
 class TaskDraft {
   const TaskDraft(this.title, this.description, this.priority, {this.dueDate});
@@ -50,19 +54,45 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
     }
   }
 
-  void _submit() {
+  Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
+    final viewModel = context.read<TasksViewModel>();
+    if (viewModel.isSaving) return;
+
     final draft = TaskDraft(
       _title.text.trim(),
       _description.text.trim(),
       _priority,
       dueDate: _dueDate,
     );
-    context.pop(draft);
+
+    try {
+      await viewModel.createTask(
+        draft.title,
+        draft.description,
+        draft.priority,
+      );
+      if (mounted) {
+        context.pop(draft);
+      }
+    } on TaskFailure catch (failure) {
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(failure.message)));
+      }
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('No se pudo crear la tarea.')),
+        );
+      }
+    }
   }
 
   @override
   Widget build(BuildContext context) {
+    final isSaving = context.watch<TasksViewModel>().isSaving;
+
     return Scaffold(
       appBar: AppBar(title: const Text('Nueva tarea')),
       body: Form(
@@ -72,6 +102,7 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
           children: [
             TextFormField(
               controller: _title,
+              enabled: !isSaving,
               decoration: const InputDecoration(
                 labelText: 'Título',
                 hintText: 'Ej. Preparar informe de Flutter',
@@ -90,6 +121,7 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
             const SizedBox(height: 12),
             TextFormField(
               controller: _description,
+              enabled: !isSaving,
               decoration: const InputDecoration(
                 labelText: 'Descripción',
                 hintText: 'Detalles adicionales (opcional)',
@@ -113,8 +145,9 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
                         DropdownMenuItem(value: value, child: Text(value)),
                   )
                   .toList(),
-              onChanged: (value) =>
-                  setState(() => _priority = value ?? 'Media'),
+              onChanged: isSaving
+                  ? null
+                  : (value) => setState(() => _priority = value ?? 'Media'),
             ),
             const SizedBox(height: 16),
             Card(
@@ -132,9 +165,11 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
                     : IconButton(
                         tooltip: 'Quitar fecha',
                         icon: const Icon(Icons.close),
-                        onPressed: () => setState(() => _dueDate = null),
+                        onPressed: isSaving
+                            ? null
+                            : () => setState(() => _dueDate = null),
                       ),
-                onTap: _pickDate,
+                onTap: isSaving ? null : _pickDate,
               ),
             ),
             const SizedBox(height: 24),
@@ -142,15 +177,15 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
               children: [
                 Expanded(
                   child: OutlinedButton(
-                    onPressed: () => context.pop(),
+                    onPressed: isSaving ? null : () => context.pop(),
                     child: const Text('Cancelar'),
                   ),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: FilledButton(
-                    onPressed: _submit,
-                    child: const Text('Guardar'),
+                    onPressed: isSaving ? null : _submit,
+                    child: Text(isSaving ? 'Guardando...' : 'Guardar'),
                   ),
                 ),
               ],

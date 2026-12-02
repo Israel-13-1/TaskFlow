@@ -55,7 +55,7 @@ class TaskApiService {
   }
 
   Future<void> deleteTask(int id) async {
-    final response = await _dio.delete<dynamic>('/todos/$id');
-    debugPrint('DELETE /todos/$id -> HTTP ${response.statusCode}');
+    final response = await _dio.delete<dynamic>('/ruta-inexistente/$id');
+    debugPrint('DELETE /ruta-inexistente/$id -> HTTP ${response.statusCode}');
   }
 }

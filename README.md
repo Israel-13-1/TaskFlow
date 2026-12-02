@@ -71,3 +71,11 @@ La pantalla `TaskListScreen` y el `TasksViewModel` gestionan cuatro estados expl
 * **Eliminar (`DELETE /todos/:id`):** El botón **Eliminar tarea** solicita confirmación mediante `AlertDialog` antes de ejecutar la petición, quitar el elemento de la lista y regresar a `TaskListScreen`.
 * **Persistencia simulada de JSONPlaceholder:** La API pública JSONPlaceholder acepta y responde con éxito a `POST`, `PATCH` y `DELETE`, pero **simula las escrituras sin guardarlas realmente en su servidor**. Por esta razón, los cambios se reflejan en memoria dentro de `RemoteTaskRepository`, pero al presionar **Actualizar** o reiniciar TaskFlow vuelven a cargarse los datos originales del servidor.
 
+## Manejo de errores y resiliencia (Sesión 11)
+* **Excepción de dominio (`lib/core/task_failure.dart`):** `TaskFailure` encapsula mensajes comprensibles para el usuario mientras los detalles técnicos se registran en consola con `debugPrint`.
+* **Traducción en `RemoteTaskRepository`:** Se distinguen explícitamente cuatro fallos:
+    * **Tiempo agotado (`connectionTimeout` / `receiveTimeout`):** *"El servidor tardó demasiado."*
+    * **Respuesta HTTP de error (`4xx` / `5xx`):** *"La API respondió con HTTP <código>."*
+    * **Fallo de red / sin conexión:** *"Revisa tu conexión a internet."*
+    * **Datos inesperados (`FormatException`):** *"La API devolvió datos inesperados."*
+* **Control de envíos repetidos (`isSaving`):** Al crear, editar o eliminar, `TasksViewModel` activa `isSaving = true` (restaurándolo siempre en `finally`), deshabilitando el botón **Guardar** y las acciones de escritura para evitar solicitudes duplicadas.
