@@ -79,3 +79,9 @@ La pantalla `TaskListScreen` y el `TasksViewModel` gestionan cuatro estados expl
     * **Fallo de red / sin conexión:** *"Revisa tu conexión a internet."*
     * **Datos inesperados (`FormatException`):** *"La API devolvió datos inesperados."*
 * **Control de envíos repetidos (`isSaving`):** Al crear, editar o eliminar, `TasksViewModel` activa `isSaving = true` (restaurándolo siempre en `finally`), deshabilitando el botón **Guardar** y las acciones de escritura para evitar solicitudes duplicadas.
+
+## Pruebas automatizadas (Sesión 12)
+Todas las pruebas se ejecutan con `flutter test` sin conexión a internet utilizando `test/fake_task_repository.dart`:
+* **Modelo JSON (`test/task_model_test.dart`):** Verifica la conversión de `completed` a `isCompleted` y la asignación de valores por defecto para `description` y `priority`.
+* **ViewModel (`test/tasks_view_model_test.dart`):** Comprueba el estado vacío al recibir cero tareas y el almacenamiento de `errorMessage` cuando `getTasks()` lanza `TaskFailure`.
+* **Widgets (`test/task_widgets_test.dart`):** Valida el mensaje de título obligatorio en `TaskFormScreen`, el estado vacío en `TaskListScreen` y el estado de error con el botón **Reintentar**.
